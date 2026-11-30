@@ -5,6 +5,7 @@ import { useAuthStore } from './stores/auth'
 import { subscriptionApi } from './services/api'
 import AppHeader from './components/layout/AppHeader.vue'
 import AppSidebar from './components/layout/AppSidebar.vue'
+import RudiChat from './components/common/RudiChat.vue'
 
 import { useI18n } from 'vue-i18n'
 
@@ -84,6 +85,8 @@ const handleVerifyPayment = async () => {
           <router-view />
         </main>
       </div>
+      <!-- Chat de soporte con IA (Rudi) -->
+      <RudiChat />
     </template>
     <template v-else>
       <router-view />
