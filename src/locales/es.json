@@ -995,6 +995,49 @@
     }
   },
   "integrations": {
+    "diagram": {
+      "title": "Ejemplo de automatización en GoHighLevel",
+      "desc": "Así se ven los workflows que conectan tu cuenta de GoHighLevel con LeadDistro. Armalos igual en Automation → Workflows.",
+      "copyUrl": "Copiar URL",
+      "kinds": {
+        "trigger": "Disparador",
+        "action": "Acción",
+        "condition": "Condición"
+      },
+      "path": {
+        "p1": "Entra un contacto a GHL",
+        "p2": "LeadDistro elige al vendedor",
+        "p3": "GHL lo asigna y le avisa"
+      },
+      "wf1": {
+        "name": "Enviar leads a LeadDistro",
+        "desc": "Se activa con cada lead nuevo.",
+        "trigger": "O el disparador de tu fuente: Facebook Lead Form, Form Submitted, etc.",
+        "webhook": "URL del paso 1. En el body, el JSON del paso 1 con contact_id = contact.id.",
+        "tag": "Ej.: \"enviado-leaddistro\", para identificar los leads enviados."
+      },
+      "wf2": {
+        "name": "Recibir el vendedor asignado",
+        "desc": "LeadDistro lo llama al asignar cada lead.",
+        "trigger": "Copiá su URL y pegala en el paso 2. Mapping reference: email o teléfono del contacto.",
+        "ifelse": "Una rama por vendedor según seller_user_id (o seller_name).",
+        "sellerA": "Vendedor A",
+        "sellerB": "Vendedor B",
+        "more": "+ una rama por vendedor",
+        "notify": "SMS, email o WhatsApp al usuario asignado, con los datos del lead."
+      },
+      "wf3": {
+        "name": "Sincronizar etapas",
+        "desc": "Mantiene el Dashboard y el Pipeline al día.",
+        "trigger": "Cuando la oportunidad cambia de etapa en tu pipeline.",
+        "webhook": "URL del paso 3, con contact_id y opportunity_stage."
+      },
+      "notes": {
+        "n1": "Inbound Webhook y Custom Webhook son funciones premium de GoHighLevel: según tu plan pueden tener costo por ejecución.",
+        "n2": "Mandá siempre contact_id = contact.id: si el mismo contacto llega dos veces, LeadDistro responde 409 y no lo duplica.",
+        "n3": "Publicá los workflows (Publish) y probá con un contacto de prueba: el lead tiene que aparecer en el Dashboard con su vendedor."
+      }
+    },
     "title": "Integraciones",
     "subtitle": "Conectá LeadDistro con tu CRM o recibí leads directo desde tu sitio web.",
     "tabs": {
