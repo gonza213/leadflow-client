@@ -2554,8 +2554,8 @@ export default {
 .od-legend { display: flex; gap: 6px; }
 .od-legend-item { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; color: var(--ld-ink-2); background: rgba(var(--ld-fg),0.05); border: 1px solid rgba(var(--ld-fg),0.08); font-variant-numeric: tabular-nums; }
 .od-legend-item i { width: 6px; height: 6px; border-radius: 50%; }
-.od-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.od-card { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: var(--ld-card); border: 1px solid rgba(var(--ld-fg),0.09); transition: border-color 0.4s, box-shadow 0.4s, background 0.4s; }
+.od-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.od-card { display: flex; align-items: center; gap: 12px; padding: 10px; text-align: left; border-radius: 16px; background: var(--ld-card); border: 1px solid rgba(var(--ld-fg),0.09); transition: border-color 0.4s, box-shadow 0.4s, background 0.4s; }
 .od-card.is-active { border-color: rgba(var(--ld-acc),0.5); box-shadow: 0 10px 26px -16px rgba(var(--ld-acc),0.8); }
 .od-card.is-offline { background: rgba(var(--ld-fg),0.02); }
 .od-scene { position: relative; width: 78px; height: 78px; flex-shrink: 0; border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(var(--ld-fg),0.1); transition: background 0.5s; }
@@ -2569,12 +2569,12 @@ export default {
 .od-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 99px; font-size: 0.66rem; font-weight: 700; color: color-mix(in srgb, var(--c) 60%, var(--ld-ink)); background: color-mix(in srgb, var(--c) 16%, transparent); transition: color 0.4s, background 0.4s; }
 .od-pill i { width: 5px; height: 5px; border-radius: 50%; background: var(--c); }
 .od-stats { display: flex; gap: 12px; }
-.od-stats span { display: flex; flex-direction: column; line-height: 1.1; }
+.od-stats span { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; line-height: 1.1; }
 .od-stats small { font-size: 0.6rem; color: var(--ld-muted); }
 .od-stats strong { font-family: var(--ld-display); font-size: 1rem; color: var(--ld-ink); font-variant-numeric: tabular-nums; }
 .od-move { transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 @media (max-width: 520px) {
-  .od-grid { grid-template-columns: 1fr; }
+  .od-grid { grid-template-columns: 1fr; gap: 16px; }
   .od-legend { display: none; }
 }
 
