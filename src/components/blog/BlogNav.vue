@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { blogLocale, getUi } from '../../content/blog'
 
 // Misma barra que la landing: logo blanco, links con fondo al pasar, idioma con bandera y botón lima
-const { locale } = useI18n({ useScope: 'global' })
+const { locale, t } = useI18n({ useScope: 'global' })
 const current = computed(() => blogLocale(locale.value))
 const ui = computed(() => getUi(current.value))
 
@@ -34,11 +34,14 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
     <div class="lb-nav-in">
       <a href="/landing" class="lb-nav-logo"><img src="/logo_leaddistro.png" alt="LeadDistro" /></a>
       <nav class="lb-nav-links">
-        <a href="/landing" class="lb-nav-link">{{ ui.nav.product }}</a>
-        <router-link to="/blog" class="lb-nav-link lb-nav-link--on">Blog</router-link>
+        <a href="/landing#features" class="lb-nav-link">{{ t('nav.features') }}</a>
+        <a href="/landing#how" class="lb-nav-link">{{ t('nav.howItWorks') }}</a>
+        <a href="/landing#pricing" class="lb-nav-link">{{ t('nav.pricing') }}</a>
+        <a href="/landing#faq" class="lb-nav-link">{{ t('nav.faq') }}</a>
+        <router-link to="/blog" class="lb-nav-link">{{ t('nav.blog') }}</router-link>
       </nav>
       <div class="lb-nav-right">
-        <router-link to="/register" class="lb-nav-btn">{{ ui.nav.start }} →</router-link>
+        <router-link to="/login" class="lb-nav-btn">{{ t('nav.login') }} →</router-link>
         <div class="lb-lang">
           <button type="button" class="lb-lang-toggle" :aria-label="ui.nav.language" :aria-expanded="showLang" @click="showLang = !showLang">
             <img :src="currentLang.flag" :alt="currentLang.code" />

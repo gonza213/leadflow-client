@@ -49,7 +49,7 @@
   font-size: 0.88rem; font-weight: 500; color: var(--lb-muted);
   padding: 6px 12px; border-radius: 8px; transition: color 0.2s, background 0.2s;
 }
-.lb-nav-link:hover, .lb-nav-link--on { color: var(--lb-ink); background: rgba(255, 255, 255, 0.07); }
+.lb-nav-link:hover { color: var(--lb-ink); background: rgba(255, 255, 255, 0.07); }
 .lb-nav-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .lb-nav-btn {
   font-size: 0.875rem; font-weight: 700; white-space: nowrap;
@@ -60,7 +60,7 @@
 .lb-lang { position: relative; margin-left: 8px; }
 .lb-lang-toggle {
   display: flex; align-items: center; gap: 8px; cursor: pointer; font-family: inherit;
-  font-size: 0.8rem; font-weight: 700; color: var(--lb-text);
+  font-size: 0.8rem; font-weight: 700; color: var(--lb-text); text-transform: uppercase;
   padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.03); transition: all 0.2s;
 }
@@ -71,15 +71,15 @@
 .lb-lang-overlay { position: fixed; inset: 0; z-index: 1; }
 .lb-lang-menu {
   position: absolute; right: 0; top: calc(100% + 8px); z-index: 2; width: 192px; padding: 4px 0; overflow: hidden;
-  background: #1f2937; border: 1px solid #374151; border-radius: 12px; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.6);
+  background: #1F2320; border: 1px solid #363B37; border-radius: 12px; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.6);
 }
 .lb-lang-menu button {
   display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 16px; cursor: pointer;
   background: none; border: 0; text-align: left; font-family: inherit; font-size: 0.875rem; font-weight: 500;
-  color: #d1d5db; transition: background 0.15s;
+  color: #C6CAC1; transition: background 0.15s;
 }
-.lb-lang-menu button:hover { background: rgba(55, 65, 81, 0.5); }
-.lb-lang-menu button.on { color: var(--lb-lime); background: rgba(200, 242, 58, 0.08); }
+.lb-lang-menu button:hover { background: rgba(54, 59, 55, 0.5); }
+.lb-lang-menu button.on { color: #A3E635; background: rgba(26, 46, 5, 0.2); }
 .lb-lang-menu button svg { margin-left: auto; }
 
 /* Barra de progreso de lectura */
@@ -303,8 +303,10 @@
   .lb-aside { display: none; }
   .lb-prose { max-width: none; }
 }
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .lb-nav-links { display: none; }
+}
+@media (max-width: 760px) {
   .lb-nav { padding: 0 16px; }
   .lb-nav-in { gap: 10px; }
   .lb-nav-logo img { height: 44px; }
