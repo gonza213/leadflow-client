@@ -2623,11 +2623,26 @@ export default {
 
 .rudi-cta { width: 140px; height: 140px; margin: 0 auto 4px; }
 
-@media (max-width: 1150px) { .rudi-faq { display: none; } }
-@media (max-width: 960px) { .rudi-price { display: none; } }
+/* Pantallas medianas y celulares: Rudi se acomoda en vez de ocultarse */
+@media (max-width: 1150px) {
+  .rudi-faq { position: static; width: auto; margin: 0 auto 4px; }
+  .rudi-faq .rudi-bot { width: 104px; height: 104px; }
+}
+@media (max-width: 960px) {
+  .rudi-price { position: static; width: 104px; height: 104px; margin: -4px auto -16px; }
+}
 @media (max-width: 1000px) { .rudi-hero { right: -20px; bottom: -96px; width: 110px; } .rudi-hero .rudi-bot { width: 110px; height: 110px; } }
-@media (max-width: 768px) { .rudi-track { display: none; } }
-@media (max-width: 520px) { .rudi-hero { display: none; } }
+@media (max-width: 768px) {
+  .rudi-track { height: 100px; margin-bottom: 0; }
+  .rudi-walker, .reveal.is-visible .rudi-walker { left: 50%; margin-left: -48px; width: 96px; height: 96px; opacity: 1; animation: none; }
+}
+@media (max-width: 520px) {
+  .rudi-hero { right: -6px; bottom: -78px; width: 92px; gap: 4px; }
+  .rudi-hero .rudi-bot { width: 92px; height: 92px; }
+  .rudi-hero .rudi-bubble { font-size: 0.68rem; padding: 4px 8px; }
+  .dash-wrap { margin-bottom: 56px; }
+  .rudi-cta { width: 112px; height: 112px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .rudi-bubble, .rudi-hero, .reveal.is-visible .rudi-walker { animation: none; }
   .rudi-walker { opacity: 1; }
