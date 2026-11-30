@@ -221,7 +221,11 @@ const downloadPdf = (summary) => {
 
     <!-- Empty -->
     <div v-else-if="!summaries.length" class="card text-center py-16">
-      <div class="text-5xl mb-4">🤖</div>
+      <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-50 text-primary-700 ring-1 ring-primary-200 dark:bg-primary-400/10 dark:text-primary-300 dark:ring-primary-400/30">
+        <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+        </svg>
+      </div>
       <p class="text-gray-500 dark:text-gray-400 font-medium mb-1">{{ t('summaries.empty.title') }}</p>
       <p class="text-sm text-gray-400 dark:text-gray-500" v-html="t('summaries.empty.info')"></p>
     </div>
