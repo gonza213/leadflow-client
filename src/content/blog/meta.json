@@ -1,0 +1,18 @@
+{
+  "posts": [
+    { "slug": "meta-ads-leads", "category": "agencies", "icon": "bolt", "published": "2026-11-30", "featured": true },
+    { "slug": "single-campaign", "category": "agencies", "icon": "split", "published": "2026-11-30" },
+    { "slug": "lead-gift-card", "category": "agencies", "icon": "wallet", "published": "2026-11-30" },
+    { "slug": "pipeline-calendar", "category": "product", "icon": "board", "published": "2026-11-30" },
+    { "slug": "web-form-csv", "category": "product", "icon": "inbox", "published": "2026-11-30" },
+    { "slug": "security-2fa", "category": "product", "icon": "shield", "published": "2026-11-30" },
+    { "slug": "algoritmo", "category": "distribution", "icon": "pulse", "published": "2026-11-10", "updated": "2026-11-30" },
+    { "slug": "round-robin", "category": "distribution", "icon": "cycle", "published": "2026-11-10", "updated": "2026-11-30" },
+    { "slug": "limites", "category": "distribution", "icon": "gauge", "published": "2026-11-10", "updated": "2026-11-30" },
+    { "slug": "periodo", "category": "distribution", "icon": "calendar", "published": "2026-11-10", "updated": "2026-11-30" },
+    { "slug": "integraciones", "category": "integrations", "icon": "link", "published": "2026-11-10", "updated": "2026-11-30" },
+    { "slug": "gohighlevel", "category": "integrations", "icon": "link", "published": "2026-11-10", "updated": "2026-11-30" },
+    { "slug": "hubspot", "category": "integrations", "icon": "hub", "published": "2026-11-10", "updated": "2026-11-30" },
+    { "slug": "resumenes-ia", "category": "product", "icon": "sparkle", "published": "2026-11-10", "updated": "2026-11-30" }
+  ]
+}
