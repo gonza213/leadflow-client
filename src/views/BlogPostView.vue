@@ -1,110 +1,139 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useI18n } from 'vue-i18n'
 import { useHead } from '@unhead/vue'
+import { useI18n } from 'vue-i18n'
+import BlogNav from '../components/blog/BlogNav.vue'
+import BlogCard from '../components/blog/BlogCard.vue'
+import BlogArt from '../components/blog/BlogArt.vue'
+import BlogFooter from '../components/blog/BlogFooter.vue'
+import { getPost, getPosts, getUi, blogLocale, formatDate, SITE, OG_IMAGE } from '../content/blog'
+import { renderMarkdown } from '../content/blog/markdown.js'
+import { ACCENTS } from '../content/blog/art.js'
+import '../content/blog/blog.css'
 
 const route = useRoute()
 const router = useRouter()
-// Los artículos no están traducidos al inglés: el blog se muestra completo en español o portugués
-const { messages, locale } = useI18n({ useScope: 'global' })
-const blogLocale = locale.value === 'pt-BR' ? 'pt-BR' : 'es'
-const blog = messages.value[blogLocale].blog
+const { locale } = useI18n({ useScope: 'global' })
+const lang = computed(() => blogLocale(locale.value))
+const ui = computed(() => getUi(lang.value))
 
 const slug = computed(() => route.params.slug)
+const post = computed(() => getPost(lang.value, slug.value))
+const rendered = computed(() => (post.value ? renderMarkdown(post.value.content) : { html: '', toc: [] }))
 
-const postsData = blog.posts
-
-const post = computed(() => {
-  if (!slug.value || !postsData) return null
-  return postsData[slug.value]
+// Primero los de la misma categoría, después el resto
+const related = computed(() => {
+  if (!post.value) return []
+  const others = getPosts(lang.value).filter((p) => p.slug !== post.value.slug)
+  return [...others.filter((p) => p.category === post.value.category), ...others.filter((p) => p.category !== post.value.category)].slice(0, 3)
 })
 
-const formattedContent = computed(() => {
-  if (!post.value?.content) return ''
-  
-  const content = post.value.content
-  const lines = content.split('\n')
-  let inList = false
-  let result = []
-  
-  for (let line of lines) {
-    line = line.trim()
-    
-    if (line.startsWith('## ')) {
-      if (inList) { result.push('</ul>'); inList = false }
-      result.push(`<h2>${line.replace('## ', '')}</h2>`)
-    } 
-    else if (line.startsWith('### ')) {
-      if (inList) { result.push('</ul>'); inList = false }
-      result.push(`<h3>${line.replace('### ', '')}</h3>`)
-    }
-    else if (line.startsWith('- ') || /^\d+\.\s/.test(line)) {
-      if (!inList) { result.push('<ul>'); inList = true }
-      const text = line.replace(/^-\s/, '').replace(/^\d+\.\s/, '')
-      result.push(`<li>${text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</li>`)
-    }
-    else if (line.length > 0) {
-      if (inList) { result.push('</ul>'); inList = false }
-      result.push(`<p>${line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>`)
-    }
+// Barra de progreso de lectura + sección activa del índice
+const progress = ref(0)
+const activeId = ref('')
+const bodyEl = ref(null)
+
+const onScroll = () => {
+  const el = bodyEl.value
+  if (!el) return
+  const rect = el.getBoundingClientRect()
+  const total = el.offsetHeight - window.innerHeight * 0.6
+  progress.value = Math.min(100, Math.max(0, (-rect.top / Math.max(total, 1)) * 100))
+  let current = ''
+  for (const h of el.querySelectorAll('h2[id]')) {
+    if (h.getBoundingClientRect().top < 140) current = h.id
   }
-  
-  if (inList) result.push('</ul>')
-  return result.join('')
-})
+  activeId.value = current
+}
 
-const OG_IMAGE = 'https://res.cloudinary.com/dazfmv5ls/image/upload/b_rgb:0f172a,c_pad,w_1200,h_630/v1775877205/Gemini_Generated_Image_66tv5366tv5366tv-removebg-preview_cdwhmv.png'
+onMounted(() => {
+  window.addEventListener('scroll', onScroll, { passive: true })
+  onScroll()
+})
+onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+watch(slug, () => nextTick(onScroll))
+
+const goTo = (id) => {
+  const el = document.getElementById(id)
+  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' })
+}
+
+// Los enlaces internos del artículo navegan sin recargar la página
+const onBodyClick = (e) => {
+  const a = e.target.closest('a')
+  const href = a?.getAttribute('href')
+  if (href && href.startsWith('/') && !href.startsWith('//')) {
+    e.preventDefault()
+    router.push(href)
+  }
+}
+
+const copied = ref(false)
+const copyLink = async () => {
+  try {
+    await navigator.clipboard.writeText(`${SITE}/blog/${slug.value}`)
+    copied.value = true
+    setTimeout(() => { copied.value = false }, 2000)
+  } catch {}
+}
+
+const url = computed(() => `${SITE}/blog/${slug.value}`)
 
 useHead({
-  htmlAttrs: { lang: blogLocale },
-  title: () => post.value?.title ? `${post.value.title} | LeadDistro Blog` : 'LeadDistro Blog',
+  htmlAttrs: { lang: () => lang.value },
+  title: () => (post.value ? `${post.value.title} | LeadDistro Blog` : 'LeadDistro Blog'),
   meta: () => post.value ? [
     { name: 'description', content: post.value.description },
+    { name: 'keywords', content: post.value.keywords || '' },
     { name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1' },
     { property: 'og:title', content: post.value.title },
     { property: 'og:description', content: post.value.description },
     { property: 'og:type', content: 'article' },
     { property: 'og:site_name', content: 'LeadDistro' },
-    { property: 'og:url', content: `https://www.leaddistro.site/blog/${slug.value}` },
+    { property: 'og:url', content: url.value },
     { property: 'og:image', content: OG_IMAGE },
+    { property: 'article:published_time', content: post.value.published },
+    { property: 'article:modified_time', content: post.value.updated || post.value.published },
     { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:title', content: post.value.title },
     { name: 'twitter:description', content: post.value.description },
     { name: 'twitter:image', content: OG_IMAGE }
-  ] : [],
-  link: () => post.value ? [
-    { rel: 'canonical', href: `https://www.leaddistro.site/blog/${slug.value}` }
-  ] : [],
+  ] : [{ name: 'robots', content: 'noindex' }],
+  link: () => post.value ? [{ rel: 'canonical', href: url.value }] : [],
   script: () => post.value ? [
     {
       type: 'application/ld+json',
       innerHTML: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        "headline": post.value.title,
-        "description": post.value.description,
-        "image": OG_IMAGE,
-        "url": `https://www.leaddistro.site/blog/${slug.value}`,
-        "mainEntityOfPage": `https://www.leaddistro.site/blog/${slug.value}`,
-        "author": { "@type": "Organization", "name": "LeadDistro", "url": "https://www.leaddistro.site" },
-        "publisher": {
-          "@type": "Organization",
-          "name": "LeadDistro",
-          "url": "https://www.leaddistro.site",
-          "logo": { "@type": "ImageObject", "url": "https://www.leaddistro.site/favicon-192.png" }
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: post.value.title,
+        description: post.value.description,
+        image: OG_IMAGE,
+        url: url.value,
+        mainEntityOfPage: url.value,
+        inLanguage: lang.value,
+        datePublished: post.value.published,
+        dateModified: post.value.updated || post.value.published,
+        keywords: post.value.keywords || undefined,
+        author: { '@type': 'Organization', name: 'LeadDistro', url: SITE },
+        publisher: {
+          '@type': 'Organization',
+          name: 'LeadDistro',
+          url: SITE,
+          logo: { '@type': 'ImageObject', url: `${SITE}/favicon-192.png` }
         }
       })
     },
     {
       type: 'application/ld+json',
       innerHTML: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "LeadDistro", "item": "https://www.leaddistro.site/landing" },
-          { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.leaddistro.site/blog" },
-          { "@type": "ListItem", "position": 3, "name": post.value.title, "item": `https://www.leaddistro.site/blog/${slug.value}` }
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'LeadDistro', item: `${SITE}/landing` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE}/blog` },
+          { '@type': 'ListItem', position: 3, name: post.value.title, item: url.value }
         ]
       })
     }
@@ -113,190 +142,69 @@ useHead({
 </script>
 
 <template>
-  <div class="post-container">
-    <button @click="router.push('/blog')" class="back-btn">← Volver al blog</button>
-    
-    <article v-if="post" class="post-content">
-      <header class="post-header">
-        <h1>{{ post.title }}</h1>
-        <p class="post-description">{{ post.description }}</p>
+  <div class="lb">
+    <div class="lb-progress" :style="{ width: `${progress}%` }"></div>
+    <BlogNav />
+
+    <template v-if="post">
+      <header class="lb-post-head lb-wrap">
+        <nav class="lb-crumbs">
+          <router-link to="/blog">← {{ ui.back }}</router-link>
+          <span>/</span>
+          <span class="lb-cat" :style="{ '--acc': ACCENTS[post.category] }">{{ ui.categories[post.category] }}</span>
+        </nav>
+        <h1 class="lb-post-title">{{ post.title }}</h1>
+        <p class="lb-post-desc">{{ post.description }}</p>
+        <div class="lb-post-meta">
+          <span class="lb-author"><img src="/favicon-192.png" alt="" width="28" height="28" />{{ ui.by }}</span>
+          <span class="lb-dot"></span>
+          <span>{{ post.updated ? `${ui.updated} ` : '' }}{{ formatDate(post.updated || post.published, lang) }}</span>
+          <span class="lb-dot"></span>
+          <span>{{ post.minutes }} {{ ui.minRead }}</span>
+          <button type="button" class="lb-share" @click="copyLink">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            {{ copied ? ui.copied : ui.share }}
+          </button>
+        </div>
+        <BlogArt :post="post" size="banner" />
       </header>
-      
-      <div class="post-body" v-html="formattedContent"></div>
-      
-      <div class="post-cta">
-        <h3>¿Listo para automatizar tu distribución de leads?</h3>
-        <button @click="router.push('/register')" class="btn-primary">
-          Empezar gratis →
-        </button>
+
+      <div class="lb-wrap lb-post-layout">
+        <article ref="bodyEl" class="lb-prose" @click="onBodyClick" v-html="rendered.html"></article>
+
+        <aside class="lb-aside">
+          <div class="lb-aside-sticky">
+          <div v-if="rendered.toc.length > 1" class="lb-toc">
+            <p class="lb-aside-label">{{ ui.toc }}</p>
+            <a
+              v-for="item in rendered.toc"
+              :key="item.id"
+              :href="`#${item.id}`"
+              :class="{ on: activeId === item.id }"
+              @click.prevent="goTo(item.id)"
+            >{{ item.text }}</a>
+          </div>
+          <div class="lb-side-cta">
+            <p class="lb-side-title">{{ ui.side.title }}</p>
+            <p class="lb-side-desc">{{ ui.side.desc }}</p>
+            <router-link to="/register" class="lb-btn lb-btn--sm lb-btn--block">{{ ui.side.button }} →</router-link>
+          </div>
+          </div>
+        </aside>
       </div>
-    </article>
-    
-    <div v-else class="not-found">
-      <h2>Artículo no encontrado</h2>
-      <button @click="router.push('/blog')">Volver al blog</button>
+
+      <section class="lb-wrap lb-related">
+        <h2 class="lb-section-label">{{ ui.related }}</h2>
+        <div class="lb-grid">
+          <BlogCard v-for="p in related" :key="p.slug" :post="p" :ui="ui" :lang="lang" />
+        </div>
+        <BlogFooter :ui="ui" />
+      </section>
+    </template>
+
+    <div v-else class="lb-wrap lb-notfound">
+      <h1>{{ ui.notFound }}</h1>
+      <router-link to="/blog" class="lb-btn">{{ ui.notFoundBtn }}</router-link>
     </div>
   </div>
 </template>
-
-<style scoped>
-.post-container {
-  min-height: 100vh;
-  background: #0e110f;
-  color: #dfe2da;
-  padding: 100px 24px 60px;
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.back-btn {
-  background: none;
-  border: none;
-  color: #9ca299;
-  font-size: 0.95rem;
-  cursor: pointer;
-  margin-bottom: 32px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.back-btn:hover {
-  color: #c8f23a;
-}
-
-.post-header {
-  margin-bottom: 40px;
-}
-
-.post-header h1 {
-  font-size: 2.5rem;
-  font-weight: 800;
-  margin-bottom: 16px;
-  line-height: 1.2;
-}
-
-.post-description {
-  font-size: 1.2rem;
-  color: #9ca299;
-  line-height: 1.6;
-}
-
-.post-body {
-  line-height: 1.8;
-  font-size: 1.05rem;
-  color: #c6cac1;
-}
-
-.post-body :deep(h2) {
-  color: white;
-  font-size: 1.5rem;
-  margin: 32px 0 16px;
-  padding-top: 16px;
-  border-top: 1px solid #363b37;
-}
-
-.post-body :deep(p) {
-  margin-bottom: 16px;
-}
-
-.post-body :deep(li) {
-  margin-bottom: 12px;
-  padding-left: 8px;
-}
-
-.post-body :deep(ul) {
-  margin: 16px 0;
-  padding-left: 24px;
-}
-
-.post-body :deep(ul li) {
-  margin-bottom: 8px;
-}
-
-.post-body :deep(h3) {
-  color: #dfe2da;
-  font-size: 1.25rem;
-  margin: 24px 0 12px;
-  font-weight: 600;
-}
-
-.post-body :deep(table) {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 20px 0;
-}
-
-.post-body :deep(td) {
-  padding: 12px;
-  border: 1px solid #363b37;
-  color: #c6cac1;
-}
-
-.post-body :deep(tr:first-child td) {
-  background: #1f2320;
-  font-weight: 600;
-  color: white;
-}
-
-.post-body :deep(strong) {
-  color: #c8f23a;
-}
-
-.post-body :deep(code) {
-  background: #1f2320;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 0.9em;
-  color: #22c55e;
-}
-
-.post-cta {
-  margin-top: 60px;
-  padding: 40px;
-  background: linear-gradient(135deg, #1f2320, #363b37);
-  border-radius: 16px;
-  text-align: center;
-}
-
-.post-cta h3 {
-  font-size: 1.5rem;
-  margin-bottom: 20px;
-  color: white;
-}
-
-.btn-primary {
-  background: #c8f23a;
-  color: #0e110f;
-  border: none;
-  padding: 14px 28px;
-  border-radius: 10px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.2s, opacity 0.2s;
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  opacity: 0.9;
-}
-
-.not-found {
-  text-align: center;
-  padding: 80px 0;
-}
-
-.not-found h2 {
-  margin-bottom: 20px;
-}
-
-.not-found button {
-  background: #c8f23a;
-  color: #0e110f;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-</style>

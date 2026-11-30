@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 
-// Slugs del blog leídos del locale → así un post nuevo se pre-renderiza solo
-const esLocale = JSON.parse(readFileSync(fileURLToPath(new URL('./src/locales/es.json', import.meta.url)), 'utf-8'))
-const blogRoutes = Object.keys(esLocale.blog?.posts || {}).map(slug => `/blog/${slug}`)
+// Slugs del blog leídos de src/content/blog/meta.json → así un post nuevo se pre-renderiza solo
+const blogMeta = JSON.parse(readFileSync(fileURLToPath(new URL('./src/content/blog/meta.json', import.meta.url)), 'utf-8'))
+const blogRoutes = blogMeta.posts.map(p => `/blog/${p.slug}`)
 
 export default defineConfig({
   // El CSS sale como archivo enlazado en el <head>: así las páginas pre-renderizadas
