@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '../stores/auth'
 import { useUiStore } from '../stores/ui'
 import PixelAgent from '../components/dashboard/PixelAgent.vue'
+import Rudi from '../components/common/Rudi.vue'
 
 const { t, tm, rt, locale } = useI18n()
 const authStore = useAuthStore()
@@ -473,48 +474,55 @@ onUnmounted(() => {
           <span>{{ t('landing.hero.badgeSaved') }}</span>
         </div>
 
-        <div class="dashboard-card" ref="cardRef">
-          <div class="card-header">
-            <div class="card-dots">
-              <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <div class="dash-wrap">
+          <div class="dashboard-card" ref="cardRef">
+            <div class="card-header">
+              <div class="card-dots">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              </div>
+              <span class="card-title">Dashboard LeadDistro</span>
+              <span class="card-live"><span class="live-dot"></span>LIVE</span>
             </div>
-            <span class="card-title">Dashboard LeadDistro</span>
-            <span class="card-live"><span class="live-dot"></span>LIVE</span>
-          </div>
-          <div class="card-body">
-            <div class="mini-kpis">
-              <div class="mini-kpi blue"><span class="kpi-val">{{ kpis.leads }}</span><span class="kpi-lbl">{{ t('leads.total') }}</span></div>
-              <div class="mini-kpi emerald"><span class="kpi-val">{{ kpis.sellers }}</span><span class="kpi-lbl">{{ t('sellers.title') }}</span></div>
-              <div class="mini-kpi purple"><span class="kpi-val">{{ kpis.assigned }}%</span><span class="kpi-lbl">{{ t('leads.status.assigned') }}</span></div>
-            </div>
+            <div class="card-body">
+              <div class="mini-kpis">
+                <div class="mini-kpi blue"><span class="kpi-val">{{ kpis.leads }}</span><span class="kpi-lbl">{{ t('leads.total') }}</span></div>
+                <div class="mini-kpi emerald"><span class="kpi-val">{{ kpis.sellers }}</span><span class="kpi-lbl">{{ t('sellers.title') }}</span></div>
+                <div class="mini-kpi purple"><span class="kpi-val">{{ kpis.assigned }}%</span><span class="kpi-lbl">{{ t('leads.status.assigned') }}</span></div>
+              </div>
 
-            <div class="mini-sellers">
-              <div class="mini-seller" v-for="(s, i) in dashboardSellers" :key="s.name" :class="{ 'is-hit': hitIndex === i }">
-                <div class="s-avatar" :style="{ background: s.color }">{{ s.initials }}</div>
-                <div class="s-info">
-                  <div class="s-top">
-                    <span class="s-name">{{ s.name }}</span>
-                    <span class="s-count"><b>{{ s.count }}</b>/{{ s.limit }}</span>
+              <div class="mini-sellers">
+                <div class="mini-seller" v-for="(s, i) in dashboardSellers" :key="s.name" :class="{ 'is-hit': hitIndex === i }">
+                  <div class="s-avatar" :style="{ background: s.color }">{{ s.initials }}</div>
+                  <div class="s-info">
+                    <div class="s-top">
+                      <span class="s-name">{{ s.name }}</span>
+                      <span class="s-count"><b>{{ s.count }}</b>/{{ s.limit }}</span>
+                    </div>
+                    <div class="s-bar"><div class="s-fill" :style="{ width: Math.round(s.count / s.limit * 100) + '%', background: s.color }"></div></div>
                   </div>
-                  <div class="s-bar"><div class="s-fill" :style="{ width: Math.round(s.count / s.limit * 100) + '%', background: s.color }"></div></div>
                 </div>
               </div>
-            </div>
 
-            <TransitionGroup name="feed" tag="div" class="mini-feed">
-              <div class="feed-item" v-for="f in feed" :key="f.id">
-                <span class="feed-dot"></span>
-                <span class="feed-txt"><b>{{ f.lead }}</b> · {{ f.source }}</span>
-                <span class="feed-arrow">→</span>
-                <span class="feed-to">{{ f.seller }}</span>
-                <span class="feed-team">{{ f.team }}</span>
+              <TransitionGroup name="feed" tag="div" class="mini-feed">
+                <div class="feed-item" v-for="f in feed" :key="f.id">
+                  <span class="feed-dot"></span>
+                  <span class="feed-txt"><b>{{ f.lead }}</b> · {{ f.source }}</span>
+                  <span class="feed-arrow">→</span>
+                  <span class="feed-to">{{ f.seller }}</span>
+                  <span class="feed-team">{{ f.team }}</span>
+                </div>
+              </TransitionGroup>
+
+              <div class="mini-next" :class="{ 'is-assigning': isAssigning }">
+                <span class="next-lbl">{{ t('main.nextAssignment') }} →</span>
+                <span class="next-val">{{ nextSeller.team }} · {{ nextSeller.name }}</span>
               </div>
-            </TransitionGroup>
-
-            <div class="mini-next" :class="{ 'is-assigning': isAssigning }">
-              <span class="next-lbl">{{ t('main.nextAssignment') }} →</span>
-              <span class="next-val">{{ nextSeller.team }} · {{ nextSeller.name }}</span>
             </div>
+          </div>
+          <!-- Rudi, la mascota, saluda al lado del panel -->
+          <div class="rudi-hero">
+            <div class="rudi-bubble">{{ t('landing.rudi.hello') }}</div>
+            <div class="rudi-bot"><Rudi pose="wave" /></div>
           </div>
         </div>
       </div>
@@ -684,6 +692,10 @@ onUnmounted(() => {
           <div class="section-tag">{{ t('landing.howItWorks.tag') }}</div>
           <h2 class="section-title">{{ t('landing.howItWorks.title') }}</h2>
           <p class="section-sub">{{ t('landing.howItWorks.subtitle') }}</p>
+        </div>
+        <!-- Rudi lleva un lead de paso en paso -->
+        <div class="rudi-track" aria-hidden="true">
+          <div class="rudi-walker"><Rudi pose="carry" /></div>
         </div>
         <div class="steps-flow">
           <template v-for="(step, i) in steps" :key="step.title">
@@ -941,6 +953,7 @@ onUnmounted(() => {
           <!-- Plan mensual -->
           <div class="pricing-card pricing-main">
             <div class="pricing-popular">{{ t('landing.pricing.mostPopular') }}</div>
+            <div class="rudi-price" aria-hidden="true"><Rudi pose="price" /></div>
             <h3 class="pricing-name">{{ t('landing.pricing.monthly.title') }}</h3>
             <div class="pricing-price">
               <span class="price-currency">USD</span>
@@ -973,6 +986,10 @@ onUnmounted(() => {
           <p class="section-sub">{{ t('landing.faq.subtitle') }}</p>
         </div>
         <div class="faq-list">
+          <div class="rudi-faq" aria-hidden="true">
+            <div class="rudi-bubble">{{ t('landing.rudi.faq') }}</div>
+            <div class="rudi-bot"><Rudi pose="think" /></div>
+          </div>
           <div
             v-for="(item, i) in faqs"
             :key="i"
@@ -997,6 +1014,7 @@ onUnmounted(() => {
       <div class="cta-glow"></div>
       <div class="container">
         <div class="cta-box">
+          <div class="rudi-cta" aria-hidden="true"><Rudi pose="cheer" /></div>
           <div class="badge-pill">
             <span class="badge-dot"></span>
             {{ t('landing.cta.badge') }}
@@ -2556,5 +2574,62 @@ export default {
 @media (max-width: 520px) {
   .od-grid { grid-template-columns: 1fr; }
   .od-legend { display: none; }
+}
+
+/* ===== RUDI, la mascota ===== */
+.rudi-bubble {
+  position: relative; display: inline-block; white-space: nowrap;
+  background: var(--ld-card); color: var(--ld-ink); border: 2px solid var(--ld-ink);
+  font-size: 0.75rem; font-weight: 700; padding: 6px 10px; border-radius: 4px;
+  box-shadow: 3px 3px 0 rgba(var(--ld-acc),0.6);
+  animation: rudiBubble 3s steps(2) infinite;
+}
+.rudi-bubble::after {
+  content: ''; position: absolute; bottom: -8px; left: 50%; margin-left: -4px;
+  width: 8px; height: 8px; background: var(--ld-card);
+  border-right: 2px solid var(--ld-ink); border-bottom: 2px solid var(--ld-ink); transform: rotate(45deg);
+}
+@keyframes rudiBubble { 50% { transform: translateY(-2px); } }
+
+.dash-wrap { position: relative; width: 100%; max-width: 400px; }
+.rudi-hero {
+  position: absolute; z-index: 3; right: -84px; bottom: -110px;
+  width: 150px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  animation: rudiIn 0.9s 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.rudi-hero .rudi-bot { width: 150px; height: 150px; }
+@keyframes rudiIn { from { opacity: 0; transform: translateY(16px) scale(0.9); } }
+
+.rudi-track { position: relative; height: 112px; margin-bottom: 4px; }
+.rudi-walker { position: absolute; top: 0; width: 110px; height: 110px; left: calc((100% - 108px) / 8 - 55px); opacity: 0; }
+.reveal.is-visible .rudi-walker { animation: rudiWalk 10s linear 0.6s infinite; }
+@keyframes rudiWalk {
+  0% { left: calc((100% - 108px) / 8 - 55px); opacity: 0; }
+  4%, 14% { left: calc((100% - 108px) / 8 - 55px); opacity: 1; }
+  30%, 40% { left: calc((100% - 108px) * 3 / 8 + 36px - 55px); opacity: 1; }
+  56%, 66% { left: calc((100% - 108px) * 5 / 8 + 72px - 55px); opacity: 1; }
+  82%, 92% { left: calc((100% - 108px) * 7 / 8 + 108px - 55px); opacity: 1; }
+  100% { left: calc((100% - 108px) * 7 / 8 + 108px - 55px); opacity: 0; }
+}
+
+.rudi-price { position: absolute; left: -190px; top: 50%; margin-top: -80px; width: 160px; height: 160px; pointer-events: none; }
+
+.faq-list { position: relative; }
+.rudi-faq {
+  position: absolute; left: -200px; top: -10px; width: 160px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none;
+}
+.rudi-faq .rudi-bot { width: 130px; height: 130px; }
+
+.rudi-cta { width: 140px; height: 140px; margin: 0 auto 4px; }
+
+@media (max-width: 1150px) { .rudi-faq { display: none; } }
+@media (max-width: 960px) { .rudi-price { display: none; } }
+@media (max-width: 1000px) { .rudi-hero { right: -20px; bottom: -96px; width: 110px; } .rudi-hero .rudi-bot { width: 110px; height: 110px; } }
+@media (max-width: 768px) { .rudi-track { display: none; } }
+@media (max-width: 520px) { .rudi-hero { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .rudi-bubble, .rudi-hero, .reveal.is-visible .rudi-walker { animation: none; }
+  .rudi-walker { opacity: 1; }
 }
 </style>

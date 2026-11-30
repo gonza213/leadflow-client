@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import PixelRobot from '../components/common/PixelRobot.vue'
+import Rudi from '../components/common/Rudi.vue'
 import { summaryApi } from '../services/api'
 import { useAuthStore } from '../stores/auth'
 
@@ -222,7 +222,7 @@ const downloadPdf = (summary) => {
 
     <!-- Empty -->
     <div v-else-if="!summaries.length" class="card text-center py-16">
-      <div class="mx-auto mb-3 h-28 w-28"><PixelRobot /></div>
+      <div class="mx-auto mb-3 h-28 w-28"><Rudi pose="wave" /></div>
       <p class="text-gray-500 dark:text-gray-400 font-medium mb-1">{{ t('summaries.empty.title') }}</p>
       <p class="text-sm text-gray-400 dark:text-gray-500" v-html="t('summaries.empty.info')"></p>
     </div>
