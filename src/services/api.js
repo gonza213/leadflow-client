@@ -213,6 +213,11 @@ export const summaryApi = {
   delete: (tenantSlug, id) => api.delete(`/${tenantSlug}/summary/${id}`)
 }
 
+// Chat de soporte con IA (Rudi)
+export const supportChatApi = {
+  send: (messages, locale) => api.post('/support-chat', { messages, locale })
+}
+
 export const supportApi = {
   getTickets: (tenantSlug) => api.get(`/${tenantSlug}/support/tickets`),
   createTicket: (tenantSlug, data) => api.post(`/${tenantSlug}/support/tickets`, data)

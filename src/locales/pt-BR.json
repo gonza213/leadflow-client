@@ -175,6 +175,25 @@
       "error": "Não conseguimos verificar o pagamento. Tente novamente em alguns minutos."
     }
   },
+  "rudiChat": {
+    "title": "Rudi · Suporte",
+    "subtitle": "Assistente com IA",
+    "greeting": "Oi! Eu sou o Rudi Como posso ajudar com o LeadDistro?",
+    "greetingName": "Oi, {name}! Eu sou o Rudi Como posso ajudar com o LeadDistro?",
+    "s1": "Como conecto o GoHighLevel?",
+    "s2": "Por que um lead ficou sem vendedor?",
+    "s3": "Como configuro os limites dos vendedores?",
+    "placeholder": "Digite sua pergunta…",
+    "send": "Enviar",
+    "thinking": "Rudi está digitando",
+    "error": "Não consegui responder agora. Tente de novo em instantes.",
+    "limit": "Você enviou muitas mensagens seguidas. Espere alguns minutos e tente de novo.",
+    "disclaimer": "Respostas com IA: podem conter erros.",
+    "ticket": "Abrir um ticket",
+    "clear": "Nova conversa",
+    "open": "Abrir o chat de ajuda",
+    "close": "Fechar o chat"
+  },
   "landing": {
     "rudi": {"hello": "Oi, eu sou o Rudi!", "faq": "Dúvidas? Eu te ajudo"},
     "crmBar": "Funciona com o seu CRM",

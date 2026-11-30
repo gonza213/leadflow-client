@@ -306,6 +306,25 @@
       "error": "We couldn't verify the payment. Try again in a few minutes."
     }
   },
+  "rudiChat": {
+    "title": "Rudi · Support",
+    "subtitle": "AI assistant",
+    "greeting": "Hi! I'm Rudi How can I help you with LeadDistro?",
+    "greetingName": "Hi {name}! I'm Rudi How can I help you with LeadDistro?",
+    "s1": "How do I connect GoHighLevel?",
+    "s2": "Why was a lead left unassigned?",
+    "s3": "How do I set limits for my sales reps?",
+    "placeholder": "Type your question…",
+    "send": "Send",
+    "thinking": "Rudi is typing",
+    "error": "I couldn't answer right now. Please try again in a moment.",
+    "limit": "You sent many messages in a row. Wait a few minutes and try again.",
+    "disclaimer": "AI answers may contain mistakes.",
+    "ticket": "Open a ticket",
+    "clear": "New chat",
+    "open": "Open the help chat",
+    "close": "Close the chat"
+  },
   "landing": {
     "rudi": {"hello": "Hi, I'm Rudi!", "faq": "Questions? I can help"},
     "crmBar": "Works with your CRM",
