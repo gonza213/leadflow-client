@@ -307,6 +307,7 @@
     }
   },
   "landing": {
+    "rudi": {"hello": "Hi, I'm Rudi!", "faq": "Questions? I can help"},
     "crmBar": "Works with your CRM",
     "themeToggle": "Toggle light / dark mode",
     "hero": { "badgeFast": "Lead assigned in 0.4 s", "badgeSaved": "Zero leads lost" },
