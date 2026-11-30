@@ -989,6 +989,49 @@
     }
   },
   "integrations": {
+    "diagram": {
+      "title": "Example automation in GoHighLevel",
+      "desc": "This is what the workflows connecting your GoHighLevel account to LeadDistro look like. Build them the same way in Automation → Workflows.",
+      "copyUrl": "Copy URL",
+      "kinds": {
+        "trigger": "Trigger",
+        "action": "Action",
+        "condition": "Condition"
+      },
+      "path": {
+        "p1": "A contact enters GHL",
+        "p2": "LeadDistro picks the rep",
+        "p3": "GHL assigns and notifies them"
+      },
+      "wf1": {
+        "name": "Send leads to LeadDistro",
+        "desc": "Runs on every new lead.",
+        "trigger": "Or your source's trigger: Facebook Lead Form, Form Submitted, etc.",
+        "webhook": "Step 1 URL. In the body, the step 1 JSON with contact_id = contact.id.",
+        "tag": "E.g. \"sent-leaddistro\", to identify the leads that were sent."
+      },
+      "wf2": {
+        "name": "Receive the assigned rep",
+        "desc": "LeadDistro calls it every time it assigns a lead.",
+        "trigger": "Copy its URL and paste it in step 2. Mapping reference: the contact's email or phone.",
+        "ifelse": "One branch per rep based on seller_user_id (or seller_name).",
+        "sellerA": "Rep A",
+        "sellerB": "Rep B",
+        "more": "+ one branch per rep",
+        "notify": "SMS, email or WhatsApp to the assigned user, with the lead's details."
+      },
+      "wf3": {
+        "name": "Sync stages",
+        "desc": "Keeps the Dashboard and Pipeline up to date.",
+        "trigger": "When the opportunity moves to another stage in your pipeline.",
+        "webhook": "Step 3 URL, with contact_id and opportunity_stage."
+      },
+      "notes": {
+        "n1": "Inbound Webhook and Custom Webhook are GoHighLevel premium features: depending on your plan they may be charged per execution.",
+        "n2": "Always send contact_id = contact.id: if the same contact arrives twice, LeadDistro answers 409 and doesn't duplicate it.",
+        "n3": "Publish the workflows and try them with a test contact: the lead should show up in the Dashboard with its rep."
+      }
+    },
     "title": "Integrations",
     "subtitle": "Connect LeadDistro with your CRM or get leads straight from your website.",
     "tabs": {

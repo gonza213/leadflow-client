@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '../stores/auth'
 import { useConfigStore } from '../stores/config'
 import WebFormConfig from '../components/config/WebFormConfig.vue'
+import GhlFlowDiagram from '../components/config/GhlFlowDiagram.vue'
 import { configApi } from '../services/api'
 
 const { t } = useI18n()
@@ -342,6 +343,9 @@ onMounted(async () => {
             </details>
           </div>
         </section>
+
+        <!-- Ejemplo visual de los workflows de GoHighLevel -->
+        <GhlFlowDiagram :webhook-url="webhookUrl" :stage-webhook-url="stageWebhookUrl" />
       </div>
 
       <!-- ===== Pestaña: Formulario web ===== -->
