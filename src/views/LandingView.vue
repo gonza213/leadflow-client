@@ -732,15 +732,15 @@ onUnmounted(() => {
             
             <ul class="presence-list">
               <li>
-                <div class="p-list-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                <span class="p-list-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
                 <span>{{ t('landing.presence.feature1') }}</span>
               </li>
               <li>
-                <div class="p-list-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                <span class="p-list-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
                 <span>{{ t('landing.presence.feature2') }}</span>
               </li>
               <li>
-                <div class="p-list-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                <span class="p-list-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
                 <span>{{ t('landing.presence.feature3') }}</span>
               </li>
             </ul>
@@ -2128,33 +2128,33 @@ export default {
 .presence-list {
   list-style: none;
   padding: 0;
-  margin: 40px 0;
+  margin: 8px 0 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
 }
 
 .presence-list li {
   display: flex;
-  align-items: center;
-  gap: 16px;
+  align-items: flex-start;
+  gap: 12px;
   font-size: 1.05rem;
-  color: var(--ld-muted);
-  transition: transform 0.2s;
+  line-height: 1.45;
+  color: var(--ld-ink-2);
+  text-align: left;
 }
 
-.presence-list li:hover { transform: translateX(8px); color: var(--ld-ink); }
-
 .p-list-icon {
-  width: 36px;
-  height: 36px;
-  background: rgba(var(--ld-acc),0.1);
-  color: var(--ld-acc-text);
-  border-radius: 10px;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--ld-accent);
+  color: var(--ld-on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(var(--ld-acc),0.1);
 }
 
 .presence-visual {
@@ -2226,6 +2226,8 @@ export default {
   .presence-text .section-title, .presence-text .section-sub {
     text-align: center !important;
   }
+  /* La lista queda alineada a la izquierda aunque el bloque esté centrado */
+  .presence-list { align-self: center; max-width: 100%; }
   .presence-floating-card.top-right {
     right: 20px;
     top: 20px;
