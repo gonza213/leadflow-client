@@ -2109,9 +2109,10 @@ export default {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 80%;
+  width: 90%;
   height: 80%;
-  background: radial-gradient(circle, rgba(var(--ld-acc),0.15) 0%, transparent 70%);
+  /* closest-side: el brillo se apaga antes del borde de la caja, sin cortes rectos */
+  background: radial-gradient(closest-side, rgba(var(--ld-acc),0.14) 0%, transparent 100%);
   pointer-events: none;
   z-index: 0;
 }
@@ -2215,7 +2216,7 @@ export default {
 @media (max-width: 992px) {
   .presence-layout {
     grid-template-columns: 1fr;
-    gap: 60px;
+    gap: 88px;
     text-align: center;
   }
   .presence-text {
