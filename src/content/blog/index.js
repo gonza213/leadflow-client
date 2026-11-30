@@ -48,4 +48,4 @@ export const formatDate = (iso, locale) =>
     .format(new Date(`${iso}T00:00:00Z`))
 
 export const SITE = 'https://www.leaddistro.site'
-export const OG_IMAGE = 'https://res.cloudinary.com/dazfmv5ls/image/upload/b_rgb:0f172a,c_pad,w_1200,h_630/v1775877205/Gemini_Generated_Image_66tv5366tv5366tv-removebg-preview_cdwhmv.png'
+export const OG_IMAGE = 'https://www.leaddistro.site/og-image.png'

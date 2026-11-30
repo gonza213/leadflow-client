@@ -30,11 +30,11 @@ useHead({
     { property: 'og:image:height', content: '630' },
     { property: 'og:image:alt', content: () => t('meta.ogTitle') },
     { name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1' },
-    { property: 'og:image', content: 'https://res.cloudinary.com/dazfmv5ls/image/upload/b_rgb:0f172a,c_pad,w_1200,h_630/v1775877205/Gemini_Generated_Image_66tv5366tv5366tv-removebg-preview_cdwhmv.png' },
+    { property: 'og:image', content: 'https://www.leaddistro.site/og-image.png' },
     { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:title', content: () => t('meta.ogTitle') },
     { name: 'twitter:description', content: () => t('meta.ogDescription') },
-    { name: 'twitter:image', content: 'https://res.cloudinary.com/dazfmv5ls/image/upload/b_rgb:0f172a,c_pad,w_1200,h_630/v1775877205/Gemini_Generated_Image_66tv5366tv5366tv-removebg-preview_cdwhmv.png' }
+    { name: 'twitter:image', content: 'https://www.leaddistro.site/og-image.png' }
   ],
   link: [
     { rel: 'canonical', href: 'https://www.leaddistro.site/landing' }
