@@ -7,6 +7,7 @@ import { useAuthStore } from '../stores/auth'
 import { useUiStore } from '../stores/ui'
 import PixelAgent from '../components/dashboard/PixelAgent.vue'
 import Rudi from '../components/common/Rudi.vue'
+import { OG_IMAGE } from '../content/blog'
 
 const { t, tm, rt, locale } = useI18n()
 const authStore = useAuthStore()
@@ -30,11 +31,11 @@ useHead({
     { property: 'og:image:height', content: '630' },
     { property: 'og:image:alt', content: () => t('meta.ogTitle') },
     { name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1' },
-    { property: 'og:image', content: 'https://www.leaddistro.site/og-image.png' },
+    { property: 'og:image', content: OG_IMAGE },
     { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:title', content: () => t('meta.ogTitle') },
     { name: 'twitter:description', content: () => t('meta.ogDescription') },
-    { name: 'twitter:image', content: 'https://www.leaddistro.site/og-image.png' }
+    { name: 'twitter:image', content: OG_IMAGE }
   ],
   link: [
     { rel: 'canonical', href: 'https://www.leaddistro.site/landing' }

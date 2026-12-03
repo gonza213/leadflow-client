@@ -290,7 +290,6 @@
     "ogTitle": "LeadDistro · Asigna cada lead automáticamente - 0 Leads Perdidos",
     "ogDescription": "Sistema de distribución automática de leads para agencias. Cada lead se asigna al vendedor correcto según capacidad y límites. Olvidate de asignar manualmente.",
     "keywords": "",
-    "ogImage": "https://www.leaddistro.site/og-image.png",
     "schemaDescription": "LeadDistro distribuye cada lead automáticamente al vendedor correcto — 0 leads perdidos, límites diarios/semanales, equipos y distribución por porcentaje."
   },
   "trial": {
