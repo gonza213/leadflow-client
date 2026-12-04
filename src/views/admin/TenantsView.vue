@@ -31,7 +31,15 @@ onMounted(async () => {
 onBeforeUnmount(() => document.removeEventListener('click', closeMenu))
 
 // Datos del usuario que se muestran al expandir. Sin emailVerified guardado = cuenta anterior a la verificación (cuenta como verificada)
-const infoOf = (user) => (user ? { emailVerified: user.emailVerified !== false, signupSource: user.signupSource, lastLoginAt: user.lastLoginAt } : null)
+const infoOf = (user) => (user ? {
+  emailVerified: user.emailVerified !== false,
+  twoFactorEnabled: !!user.twoFactorEnabled,
+  locale: user.locale,
+  signupSource: user.signupSource,
+  lastLoginAt: user.lastLoginAt,
+  loginCount: user.loginCount || 0,
+  hasPaddle: !!user.hasPaddleSubscription
+} : null)
 
 // --- Modelo: una "cuenta" = quien paga. Dueño (adminclient) con N empresas, o empresa clásica sin dueño ---
 const accounts = computed(() => {
@@ -99,7 +107,12 @@ const accounts = computed(() => {
       users: acc.tenants.reduce((sum, x) => sum + (x.userCount || 0), 0),
       activeCount: acc.tenants.filter((x) => x.active).length,
       createdAt: created.length ? Math.min(...created) : 0,
-      plan: planOf(acc)
+      plan: planOf(acc),
+      // Leads de todas sus empresas y el último recibido
+      leadsTotal: acc.tenants.reduce((sum, x) => sum + (x.leadsTotal || 0), 0),
+      lastLeadAt: acc.tenants.reduce((last, x) => (x.lastLeadAt && (!last || new Date(x.lastLeadAt) > new Date(last)) ? x.lastLeadAt : last), null),
+      // Empresa clásica: la suscripción de Paddle es de la propia empresa
+      info: acc.type === 'tenant' && acc.info ? { ...acc.info, hasPaddle: !!acc.tenants[0]?.hasPaddleSubscription } : acc.info
     }
   })
 })
@@ -154,17 +167,36 @@ const planDetail = (acc) => {
   return ''
 }
 
-const fmtDateTime = (date) => new Date(date).toLocaleString('es-AR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-const regionNames = (() => { try { return new Intl.DisplayNames([locale.value], { type: 'region' }) } catch { return null } })()
-// Fuente / medio · campaña · página de entrada · país (el país viene de la cabecera del proxy; la IP no se guarda)
-const originText = (src) => {
-  if (!src || !src.source) return ''
-  const parts = [src.medium && src.medium !== 'none' ? `${src.source} / ${src.medium}` : src.source]
-  if (src.campaign) parts.push(`${t('admin.tenants.accountInfo.campaign')}: ${src.campaign}`)
-  if (src.landingPage) parts.push(`${t('admin.tenants.accountInfo.landing')}: ${src.landingPage}`)
-  if (src.country) parts.push((regionNames && regionNames.of(src.country)) || src.country)
-  return parts.join(' · ')
+// --- Datos de la cuenta (bloque al expandir) ---
+const ai = (key, params) => t(`admin.tenants.accountInfo.${key}`, params)
+const displayNames = (type) => { try { return new Intl.DisplayNames([locale.value], { type }) } catch { return null } }
+const countryName = (code) => (code && displayNames('region')?.of(code)) || code || ''
+const languageName = (code) => (code && displayNames('language')?.of(code)) || code || ''
+
+const SOURCE_LABELS = {
+  facebook: 'Facebook', instagram: 'Instagram', google: 'Google', bing: 'Bing', tiktok: 'TikTok', x: 'X', linkedin: 'LinkedIn',
+  youtube: 'YouTube', whatsapp: 'WhatsApp', messenger: 'Messenger', chatgpt: 'ChatGPT', perplexity: 'Perplexity', claude: 'Claude', gemini: 'Gemini'
 }
+const sourceLabel = (src) => {
+  if (!src || !src.source || src.source === 'unknown') return ''
+  if (src.source === 'direct') return ai('direct')
+  return SOURCE_LABELS[src.source] || src.source
+}
+const isVercelHost = (host) => /\.vercel\.app(:\d+)?$/i.test(host || '')
+
+// Fecha relativa ("hace 2 h"); más de 30 días muestra la fecha
+const relativeTime = (date) => {
+  const diff = new Date(date).getTime() - Date.now()
+  const abs = Math.abs(diff)
+  const rtf = new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' })
+  if (abs < 60000) return rtf.format(0, 'second')
+  if (abs < 3600000) return rtf.format(Math.round(diff / 60000), 'minute')
+  if (abs < 86400000) return rtf.format(Math.round(diff / 3600000), 'hour')
+  if (abs < 30 * 86400000) return rtf.format(Math.round(diff / 86400000), 'day')
+  return fmtDate(date)
+}
+const fmtNumber = (n) => new Intl.NumberFormat(locale.value).format(n || 0)
+const exactTime = (date) => new Date(date).toLocaleString('es-AR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 const fmtDate = (date) => (date ? new Date(date).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—')
 
 const normalized = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -353,11 +385,13 @@ const handleCreateTenant = async (data) => {
               {{ initials(acc.name) }}
             </div>
             <div class="min-w-0">
-              <div class="flex items-center gap-2 min-w-0">
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
                 <span class="font-semibold text-gray-900 dark:text-white truncate">{{ acc.name }}</span>
                 <span v-if="acc.type === 'tenant'" class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400">clásica</span>
                 <span v-if="acc.tenants.length && acc.activeCount === 0" class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300">desactivada</span>
                 <span v-if="!acc.tenants.length" class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">sin empresas</span>
+                <span v-if="acc.info && !acc.info.emailVerified" class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">{{ ai('badgeUnverified') }}</span>
+                <span v-if="acc.info && !acc.info.lastLoginAt" class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300">{{ ai('badgeNever') }}</span>
               </div>
               <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ acc.email }}</div>
             </div>
@@ -412,22 +446,72 @@ const handleCreateTenant = async (data) => {
 
         <!-- Empresas de la cuenta -->
         <div v-if="expanded.has(acc.key)" class="bg-gray-50/70 dark:bg-gray-900/40 px-4 py-2">
-          <dl class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-2 py-2.5 md:pl-14 text-sm border-b border-gray-200/70 dark:border-gray-700/60">
-            <div>
-              <dt class="text-xs text-gray-500 dark:text-gray-400">{{ t('admin.tenants.accountInfo.emailVerified') }}</dt>
-              <dd class="font-medium" :class="acc.info ? (acc.info.emailVerified ? 'text-green-700 dark:text-green-400' : 'text-amber-600 dark:text-amber-400') : 'text-gray-400'">
-                {{ acc.info ? (acc.info.emailVerified ? t('admin.tenants.accountInfo.yes') : t('admin.tenants.accountInfo.no')) : t('admin.tenants.accountInfo.noData') }}
-              </dd>
-            </div>
-            <div class="min-w-0">
-              <dt class="text-xs text-gray-500 dark:text-gray-400">{{ t('admin.tenants.accountInfo.signupOrigin') }}</dt>
-              <dd class="text-gray-900 dark:text-white break-words">{{ originText(acc.info?.signupSource) || t('admin.tenants.accountInfo.noData') }}</dd>
-            </div>
-            <div>
-              <dt class="text-xs text-gray-500 dark:text-gray-400">{{ t('admin.tenants.accountInfo.lastLogin') }}</dt>
-              <dd class="text-gray-900 dark:text-white">{{ acc.info?.lastLoginAt ? fmtDateTime(acc.info.lastLoginAt) : t('admin.tenants.accountInfo.never') }}</dd>
-            </div>
-          </dl>
+          <!-- Datos de la cuenta -->
+          <section class="py-3 md:pl-14 border-b border-gray-200/70 dark:border-gray-700/60">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">{{ ai('title') }}</h3>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 text-sm">
+              <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/60 px-3 py-2 min-w-0">
+                <dt class="text-xs text-gray-500 dark:text-gray-400">{{ ai('email') }}</dt>
+                <dd v-if="acc.info">
+                  <span class="px-2 py-0.5 rounded-full text-xs font-medium" :class="acc.info.emailVerified ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300' : 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'">
+                    {{ acc.info.emailVerified ? ai('verified') : ai('unverified') }}
+                  </span>
+                </dd>
+                <dd v-else class="text-gray-400">{{ ai('noData') }}</dd>
+              </div>
+              <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/60 px-3 py-2 min-w-0">
+                <dt class="text-xs text-gray-500 dark:text-gray-400">{{ ai('twoFactor') }}</dt>
+                <dd v-if="acc.info" class="text-gray-900 dark:text-white">{{ acc.info.twoFactorEnabled ? ai('enabled') : ai('disabled') }}</dd>
+                <dd v-else class="text-gray-400">{{ ai('noData') }}</dd>
+              </div>
+              <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/60 px-3 py-2 min-w-0">
+                <dt class="text-xs text-gray-500 dark:text-gray-400">{{ ai('language') }}</dt>
+                <dd class="text-gray-900 dark:text-white capitalize">{{ languageName(acc.info?.locale) || ai('noData') }}</dd>
+              </div>
+              <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/60 px-3 py-2 min-w-0 sm:col-span-2 xl:col-span-1">
+                <dt class="text-xs text-gray-500 dark:text-gray-400">{{ ai('origin') }}</dt>
+                <dd v-if="sourceLabel(acc.info?.signupSource) || acc.info?.signupSource?.host" class="text-gray-900 dark:text-white break-words">
+                  <span class="font-medium">{{ sourceLabel(acc.info?.signupSource) || ai('noData') }}</span>
+                  <span v-if="acc.info.signupSource.campaign" class="text-gray-500 dark:text-gray-400"> · {{ ai('campaign') }}: {{ acc.info.signupSource.campaign }}</span>
+                  <div v-if="acc.info.signupSource.landingPage" class="text-xs text-gray-500 dark:text-gray-400 break-all">{{ ai('landing') }}: {{ acc.info.signupSource.landingPage }}</div>
+                  <div v-if="acc.info.signupSource.host" class="text-xs text-gray-500 dark:text-gray-400 break-all">
+                    {{ ai('domain') }}: {{ acc.info.signupSource.host }}
+                    <span v-if="isVercelHost(acc.info.signupSource.host)" class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">{{ ai('vercelBadge') }}</span>
+                  </div>
+                </dd>
+                <dd v-else class="text-gray-400">{{ ai('noData') }}</dd>
+              </div>
+              <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/60 px-3 py-2 min-w-0">
+                <dt class="text-xs text-gray-500 dark:text-gray-400">{{ ai('country') }}</dt>
+                <dd class="text-gray-900 dark:text-white">{{ countryName(acc.info?.signupSource?.country) || ai('noData') }}</dd>
+              </div>
+              <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/60 px-3 py-2 min-w-0">
+                <dt class="text-xs text-gray-500 dark:text-gray-400">{{ ai('lastLogin') }}</dt>
+                <dd v-if="acc.info" class="text-gray-900 dark:text-white">
+                  <span v-if="acc.info.lastLoginAt" :title="exactTime(acc.info.lastLoginAt)">{{ relativeTime(acc.info.lastLoginAt) }}</span>
+                  <span v-else class="text-amber-600 dark:text-amber-400">{{ ai('never') }}</span>
+                  <span class="text-xs text-gray-500 dark:text-gray-400"> · {{ acc.info.loginCount === 1 ? ai('loginOne', { n: 1 }) : ai('loginMany', { n: acc.info.loginCount }) }}</span>
+                </dd>
+                <dd v-else class="text-gray-400">{{ ai('noData') }}</dd>
+              </div>
+              <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/60 px-3 py-2 min-w-0">
+                <dt class="text-xs text-gray-500 dark:text-gray-400">{{ ai('plan') }}</dt>
+                <dd class="text-gray-900 dark:text-white">
+                  <span class="px-2 py-0.5 rounded-full text-xs font-medium" :class="PLAN_META[acc.plan].cls">{{ PLAN_META[acc.plan].label }}</span>
+                  <span v-if="nextDate(acc)" class="text-xs text-gray-500 dark:text-gray-400"> · {{ acc.plan === 'trial' ? ai('trialEnds') : ai('renews') }} {{ fmtDate(nextDate(acc)) }}</span>
+                  <div v-if="acc.info" class="text-xs text-gray-500 dark:text-gray-400">{{ acc.info.hasPaddle ? ai('paddleYes') : ai('paddleNo') }}</div>
+                </dd>
+              </div>
+              <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/60 px-3 py-2 min-w-0">
+                <dt class="text-xs text-gray-500 dark:text-gray-400">{{ ai('activity') }}</dt>
+                <dd v-if="acc.leadsTotal" class="text-gray-900 dark:text-white">
+                  {{ ai('leads', { n: fmtNumber(acc.leadsTotal) }) }}
+                  <span class="text-xs text-gray-500 dark:text-gray-400" :title="exactTime(acc.lastLeadAt)"> · {{ ai('lastLead') }} {{ relativeTime(acc.lastLeadAt) }}</span>
+                </dd>
+                <dd v-else class="text-gray-400">{{ ai('noActivity') }}</dd>
+              </div>
+            </dl>
+          </section>
           <p v-if="!acc.tenants.length" class="py-2.5 md:pl-14 text-sm text-gray-500 dark:text-gray-400">
             Se registró pero todavía no tiene ninguna empresa. Si es una cuenta de prueba, la podés eliminar desde el menú ⋯.
           </p>
