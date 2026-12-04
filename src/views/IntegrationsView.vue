@@ -92,6 +92,11 @@ const maskedApiKey = computed(() => {
 })
 const webhookUrlWithKey = computed(() => `${webhookUrl.value}?api_key=${apiKey.value}`)
 const webhookUrlWithKeyMasked = computed(() => `${webhookUrl.value}?api_key=${maskedApiKey.value}`)
+// La clave es obligatoria: la URL que se muestra y se copia siempre lleva ?api_key= (sin clave solo si no hay permiso para verla)
+const webhookUrlShown = computed(() => (apiKeyAvailable.value ? webhookUrlWithKeyMasked.value : webhookUrl.value))
+const webhookUrlCopy = computed(() => (apiKeyAvailable.value ? webhookUrlWithKey.value : webhookUrl.value))
+const stageWebhookUrlShown = computed(() => (apiKeyAvailable.value ? `${stageWebhookUrl.value}?api_key=${maskedApiKey.value}` : stageWebhookUrl.value))
+const stageWebhookUrlCopy = computed(() => (apiKeyAvailable.value ? `${stageWebhookUrl.value}?api_key=${apiKey.value}` : stageWebhookUrl.value))
 
 const loadApiKey = async () => {
   try {
@@ -200,8 +205,8 @@ onMounted(async () => {
           <div class="sm:pl-11 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center gap-2">
               <span class="text-xs font-bold text-primary-700 dark:text-primary-300 sm:w-12">POST</span>
-              <code class="flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-sm break-all text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">{{ webhookUrl }}</code>
-              <button type="button" @click="copy('input', webhookUrl)" class="btn btn-secondary text-sm whitespace-nowrap">
+              <code class="flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-sm break-all text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">{{ webhookUrlShown }}</code>
+              <button type="button" @click="copy('input', webhookUrlCopy)" class="btn btn-secondary text-sm whitespace-nowrap">
                 {{ copiedKey === 'input' ? t('common.copied') : t('common.copy') }}
               </button>
             </div>
@@ -328,8 +333,8 @@ onMounted(async () => {
           <div class="sm:pl-11 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center gap-2">
               <span class="text-xs font-bold text-primary-700 dark:text-primary-300 sm:w-12">POST</span>
-              <code class="flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-sm break-all text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">{{ stageWebhookUrl }}</code>
-              <button type="button" @click="copy('stage', stageWebhookUrl)" class="btn btn-secondary text-sm whitespace-nowrap">
+              <code class="flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-sm break-all text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">{{ stageWebhookUrlShown }}</code>
+              <button type="button" @click="copy('stage', stageWebhookUrlCopy)" class="btn btn-secondary text-sm whitespace-nowrap">
                 {{ copiedKey === 'stage' ? t('common.copied') : t('common.copy') }}
               </button>
             </div>
@@ -345,7 +350,7 @@ onMounted(async () => {
         </section>
 
         <!-- Ejemplo visual de los workflows de GoHighLevel -->
-        <GhlFlowDiagram :webhook-url="webhookUrl" :stage-webhook-url="stageWebhookUrl" />
+        <GhlFlowDiagram :webhook-url="webhookUrlCopy" :stage-webhook-url="stageWebhookUrlCopy" />
       </div>
 
       <!-- ===== Pestaña: Formulario web ===== -->
