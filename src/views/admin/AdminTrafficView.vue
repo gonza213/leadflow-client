@@ -56,6 +56,29 @@ const regionNames = (() => {
   try { return new Intl.DisplayNames(['es'], { type: 'region' }) } catch { return null }
 })()
 const countryName = (code) => (regionNames ? regionNames.of(code) : code) || code
+// Provincias/estados (ISO 3166-2). Fuera de estos países se muestra el código tal cual.
+const REGION_NAMES = {
+  AR: {
+    A: 'Salta', B: 'Buenos Aires', C: 'CABA', D: 'San Luis', E: 'Entre Ríos', F: 'La Rioja', G: 'Santiago del Estero',
+    H: 'Chaco', J: 'San Juan', K: 'Catamarca', L: 'La Pampa', M: 'Mendoza', N: 'Misiones', P: 'Formosa', Q: 'Neuquén',
+    R: 'Río Negro', S: 'Santa Fe', T: 'Tucumán', U: 'Chubut', V: 'Tierra del Fuego', W: 'Corrientes', X: 'Córdoba',
+    Y: 'Jujuy', Z: 'Santa Cruz'
+  },
+  US: {
+    AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut',
+    DE: 'Delaware', DC: 'Washington D.C.', FL: 'Florida', GA: 'Georgia', HI: 'Hawái', ID: 'Idaho', IL: 'Illinois',
+    IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Luisiana', ME: 'Maine', MD: 'Maryland',
+    MA: 'Massachusetts', MI: 'Míchigan', MN: 'Minnesota', MS: 'Misisipi', MO: 'Misuri', MT: 'Montana', NE: 'Nebraska',
+    NV: 'Nevada', NH: 'Nuevo Hampshire', NJ: 'Nueva Jersey', NM: 'Nuevo México', NY: 'Nueva York',
+    NC: 'Carolina del Norte', ND: 'Dakota del Norte', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregón', PA: 'Pensilvania',
+    RI: 'Rhode Island', SC: 'Carolina del Sur', SD: 'Dakota del Sur', TN: 'Tennessee', TX: 'Texas', UT: 'Utah',
+    VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'Virginia Occidental', WI: 'Wisconsin', WY: 'Wyoming'
+  }
+}
+const regionLabel = (r) => {
+  const name = REGION_NAMES[r.country]?.[r.region]
+  return `${name || r.region}, ${countryName(r.country)}`
+}
 const DEVICE_LABELS = { mobile: 'Celular', tablet: 'Tablet', desktop: 'Computadora' }
 
 const fmt = (n) => new Intl.NumberFormat('es-AR').format(n || 0)
@@ -277,6 +300,21 @@ const maxBar = computed(() => Math.max(1, ...bars.value.map((b) => b.visits)))
             </div>
             <p v-else class="text-sm text-gray-500 dark:text-gray-400">Sin datos.</p>
           </div>
+        </div>
+
+        <!-- Provincias / estados -->
+        <div class="card">
+          <h2 class="font-semibold text-gray-900 dark:text-white mb-3">Provincias y estados</h2>
+          <div v-if="data.regions?.length" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2.5">
+            <div v-for="r in data.regions" :key="r.country + r.region">
+              <div class="flex justify-between gap-2 text-sm">
+                <span class="text-gray-700 dark:text-gray-300 truncate">{{ regionLabel(r) }}</span>
+                <span class="tabular-nums text-gray-500 dark:text-gray-400">{{ fmt(r.visits) }} · {{ pct(r.visits, totals.visits) }}%</span>
+              </div>
+              <div class="mt-1 h-1.5 rounded-full bg-gray-100 dark:bg-gray-800"><div class="h-1.5 rounded-full bg-emerald-400" :style="{ width: pct(r.visits, data.regions[0].visits) + '%' }"></div></div>
+            </div>
+          </div>
+          <p v-else class="text-sm text-gray-500 dark:text-gray-400">Sin datos de provincia todavía. Se empiezan a registrar con las próximas visitas; las anteriores no la tienen.</p>
         </div>
 
         <p class="text-xs text-gray-400">
