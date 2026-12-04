@@ -1070,14 +1070,14 @@
     "configured": "Configured",
     "notConfigured": "Not configured",
     "apiKey": {
-      "title": "API key (optional)",
-      "desc": "Your webhook works with or without a key. For extra security, use the URL with the key: nobody else can send you leads even if they know your URL.",
+      "title": "API key",
+      "desc": "Your webhook requires the key: use the URL with the key (or send it in the X-API-Key header). Without it, the webhook answers 401 and nobody else can send you leads even if they know your URL.",
       "urlWithKey": "URL with API key",
       "header": "You can also send it in the header",
       "show": "Show",
       "hide": "Hide",
       "regenerate": "Regenerate key",
-      "regenerateConfirm": "Regenerate the API key? The current key stops working and you will need to update the URL in your CRM. Integrations using the URL without a key keep working.",
+      "regenerateConfirm": "Regenerate the API key? The current key stops working and you will need to update the URL in your CRM. Update the URL in step 1 and step 3.",
       "regenerated": "Key regenerated. Update the URL in your CRM.",
       "error": "We could not load the key."
     },
