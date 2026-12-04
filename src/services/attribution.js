@@ -32,6 +32,7 @@ const currentTouch = () => {
     utm_medium: q.get('utm_medium') || '',
     utm_campaign: q.get('utm_campaign') || '',
     landingPage: window.location.pathname,
+    host: window.location.host,
     at: Date.now()
   }
 }
@@ -49,9 +50,10 @@ export const captureFirstTouch = () => {
 export const getAttribution = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(FIRST_TOUCH_KEY) || 'null')
-    if (!saved) return null
+    // host: dominio de la primera visita (los guardados antes de esta versión no lo traen: se usa el actual)
+    if (!saved) return { host: window.location.host }
     const { at, ...rest } = saved
-    return rest
+    return { ...rest, host: rest.host || window.location.host }
   } catch {
     return null
   }
