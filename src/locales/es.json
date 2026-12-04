@@ -1431,6 +1431,17 @@
       "noTenants": "No hay tenants para mostrar",
       "legacyGroup": "Sin dueño (clientes clásicos)",
       "ownerLabel": "Dueño",
+      "accountInfo": {
+        "emailVerified": "Email verificado",
+        "yes": "Sí",
+        "no": "No",
+        "signupOrigin": "Origen del registro",
+        "noData": "Sin datos",
+        "campaign": "campaña",
+        "landing": "entrada",
+        "lastLogin": "Último ingreso",
+        "never": "Nunca ingresó"
+      },
       "deleteConfirm": "¿Estás seguro de eliminar el tenant \"{name}\"? Esta acción eliminará TODOS los datos asociados (usuarios, leads, vendedores, configuración) y no se puede deshacer.",
       "detail": {
         "title": "Detalle del Tenant",

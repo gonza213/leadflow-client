@@ -1426,6 +1426,17 @@
       "noTenants": "No tenants to show",
       "legacyGroup": "No owner (classic clients)",
       "ownerLabel": "Owner",
+      "accountInfo": {
+        "emailVerified": "Email verified",
+        "yes": "Yes",
+        "no": "No",
+        "signupOrigin": "Signup source",
+        "noData": "No data",
+        "campaign": "campaign",
+        "landing": "landing page",
+        "lastLogin": "Last login",
+        "never": "Never logged in"
+      },
       "deleteConfirm": "Are you sure you want to delete tenant \"{name}\"? This action will delete ALL associated data (users, leads, sellers, settings) and cannot be undone.",
       "detail": {
         "title": "Tenant Detail",

@@ -7,7 +7,7 @@ import CreateTenantModal from '../../components/admin/CreateTenantModal.vue'
 import TenantCredentialsModal from '../../components/admin/TenantCredentialsModal.vue'
 
 const tenantsStore = useTenantsStore()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const showCreateModal = ref(false)
 const showCredentialsModal = ref(false)
@@ -30,6 +30,9 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => document.removeEventListener('click', closeMenu))
 
+// Datos del usuario que se muestran al expandir. Sin emailVerified guardado = cuenta anterior a la verificación (cuenta como verificada)
+const infoOf = (user) => (user ? { emailVerified: user.emailVerified !== false, signupSource: user.signupSource, lastLoginAt: user.lastLoginAt } : null)
+
 // --- Modelo: una "cuenta" = quien paga. Dueño (adminclient) con N empresas, o empresa clásica sin dueño ---
 const accounts = computed(() => {
   const owners = new Map()
@@ -48,6 +51,7 @@ const accounts = computed(() => {
           status: owner.subscriptionStatus,
           trialEndsAt: owner.trialEndsAt,
           expiresAt: owner.subscriptionExpiresAt,
+          info: infoOf(owner),
           tenants: []
         }
         owners.set(owner._id, acc)
@@ -64,6 +68,7 @@ const accounts = computed(() => {
         status: tenant.subscriptionStatus,
         trialEndsAt: tenant.trialEndsAt,
         expiresAt: tenant.subscriptionExpiresAt,
+        info: infoOf(tenant.manager),
         tenants: [tenant]
       })
     }
@@ -81,6 +86,7 @@ const accounts = computed(() => {
       trialEndsAt: owner.trialEndsAt,
       expiresAt: owner.subscriptionExpiresAt,
       ownerCreatedAt: owner.createdAt,
+      info: infoOf(owner),
       tenants: []
     })
   }
@@ -148,6 +154,17 @@ const planDetail = (acc) => {
   return ''
 }
 
+const fmtDateTime = (date) => new Date(date).toLocaleString('es-AR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+const regionNames = (() => { try { return new Intl.DisplayNames([locale.value], { type: 'region' }) } catch { return null } })()
+// Fuente / medio · campaña · página de entrada · país (el país viene de la cabecera del proxy; la IP no se guarda)
+const originText = (src) => {
+  if (!src || !src.source) return ''
+  const parts = [src.medium && src.medium !== 'none' ? `${src.source} / ${src.medium}` : src.source]
+  if (src.campaign) parts.push(`${t('admin.tenants.accountInfo.campaign')}: ${src.campaign}`)
+  if (src.landingPage) parts.push(`${t('admin.tenants.accountInfo.landing')}: ${src.landingPage}`)
+  if (src.country) parts.push((regionNames && regionNames.of(src.country)) || src.country)
+  return parts.join(' · ')
+}
 const fmtDate = (date) => (date ? new Date(date).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—')
 
 const normalized = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -395,6 +412,22 @@ const handleCreateTenant = async (data) => {
 
         <!-- Empresas de la cuenta -->
         <div v-if="expanded.has(acc.key)" class="bg-gray-50/70 dark:bg-gray-900/40 px-4 py-2">
+          <dl class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-2 py-2.5 md:pl-14 text-sm border-b border-gray-200/70 dark:border-gray-700/60">
+            <div>
+              <dt class="text-xs text-gray-500 dark:text-gray-400">{{ t('admin.tenants.accountInfo.emailVerified') }}</dt>
+              <dd class="font-medium" :class="acc.info ? (acc.info.emailVerified ? 'text-green-700 dark:text-green-400' : 'text-amber-600 dark:text-amber-400') : 'text-gray-400'">
+                {{ acc.info ? (acc.info.emailVerified ? t('admin.tenants.accountInfo.yes') : t('admin.tenants.accountInfo.no')) : t('admin.tenants.accountInfo.noData') }}
+              </dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs text-gray-500 dark:text-gray-400">{{ t('admin.tenants.accountInfo.signupOrigin') }}</dt>
+              <dd class="text-gray-900 dark:text-white break-words">{{ originText(acc.info?.signupSource) || t('admin.tenants.accountInfo.noData') }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-gray-500 dark:text-gray-400">{{ t('admin.tenants.accountInfo.lastLogin') }}</dt>
+              <dd class="text-gray-900 dark:text-white">{{ acc.info?.lastLoginAt ? fmtDateTime(acc.info.lastLoginAt) : t('admin.tenants.accountInfo.never') }}</dd>
+            </div>
+          </dl>
           <p v-if="!acc.tenants.length" class="py-2.5 md:pl-14 text-sm text-gray-500 dark:text-gray-400">
             Se registró pero todavía no tiene ninguna empresa. Si es una cuenta de prueba, la podés eliminar desde el menú ⋯.
           </p>
