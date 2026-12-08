@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { useI18n } from 'vue-i18n'
@@ -10,6 +10,62 @@ import Rudi from '../components/common/Rudi.vue'
 import { OG_IMAGE } from '../content/blog'
 
 const { t, tm, rt, locale } = useI18n()
+
+// ── Video de la landing ─────────────────────────────────────────
+// Español → video en español; inglés y portugués → video en inglés
+const landingVideo = computed(() => (String(locale.value).startsWith('es')
+  ? { src: '/videos/leaddistro-es.mp4', poster: '/videos/leaddistro-es.jpg' }
+  : { src: '/videos/leaddistro-en.mp4', poster: '/videos/leaddistro-en.jpg' }))
+const videoRef = ref(null)
+const videoWrapRef = ref(null)
+const videoMuted = ref(true)
+let videoVisible = false
+let videoObs = null
+
+function playLandingVideo() {
+  const v = videoRef.value
+  if (!v) return
+  v.muted = videoMuted.value
+  const p = v.play()
+  if (p && p.catch) p.catch(() => {})
+}
+
+function toggleVideoSound() {
+  const v = videoRef.value
+  if (!v) return
+  if (videoMuted.value) {
+    // Al activar el sonido arranca desde el principio, para escuchar todo el mensaje
+    videoMuted.value = false
+    v.muted = false
+    v.currentTime = 0
+    playLandingVideo()
+  } else {
+    videoMuted.value = true
+    v.muted = true
+  }
+}
+
+function scrollToVideo() {
+  document.getElementById('video')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
+watch(landingVideo, () => {
+  videoMuted.value = true
+  nextTick(() => { if (videoVisible) playLandingVideo() })
+})
+
+onMounted(() => {
+  if (typeof IntersectionObserver === 'undefined' || !videoWrapRef.value) return
+  videoObs = new IntersectionObserver(([entry]) => {
+    videoVisible = entry.isIntersecting
+    const v = videoRef.value
+    if (!v) return
+    if (entry.isIntersecting) playLandingVideo()
+    else v.pause()
+  }, { threshold: 0.45 })
+  videoObs.observe(videoWrapRef.value)
+})
+onUnmounted(() => { if (videoObs) videoObs.disconnect() })
 const authStore = useAuthStore()
 const uiStore = useUiStore()
 const crmNames = ['GoHighLevel', 'HubSpot', 'monday.com', 'Kommo', 'Clientify', 'Make', 'Zapier']
@@ -442,7 +498,10 @@ onUnmounted(() => {
             {{ t('hero.ctaPrimary') }}
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </button>
-          <button @click="router.push('/login')" class="btn-ghost">{{ t('hero.ctaSecondary') }} →</button>
+          <a href="#video" class="btn-ghost btn-video" @click.prevent="scrollToVideo">
+            <span class="btn-video-play" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+            {{ t('landing.video.heroCta') }}
+          </a>
         </div>
         <div class="hero-trust">
           <span>✓ {{ t('hero.trust.trial') }}</span>
@@ -536,6 +595,46 @@ onUnmounted(() => {
         <span class="crm-bar-name" v-for="crm in crmNames" :key="crm">{{ crm }}</span>
       </div>
     </div>
+
+    <!-- VIDEO -->
+    <section class="section reveal ldv-section" id="video">
+      <div class="container ldv-grid">
+        <div class="ldv-text">
+          <div class="section-tag">{{ t('landing.video.tag') }}</div>
+          <h2 class="section-title text-left">{{ t('landing.video.title') }}</h2>
+          <p class="section-sub text-left">{{ t('landing.video.sub') }}</p>
+          <ul class="ldv-points">
+            <li v-for="(p, i) in tm('landing.video.points')" :key="i"><span class="ldv-check" aria-hidden="true">✓</span>{{ rt(p) }}</li>
+          </ul>
+          <button @click="router.push('/register')" class="btn-primary">
+            {{ t('hero.ctaPrimary') }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div class="ldv-media">
+          <div class="ldv-glow" aria-hidden="true"></div>
+          <div class="ldv-phone" ref="videoWrapRef">
+            <video
+              ref="videoRef"
+              :key="landingVideo.src"
+              :src="landingVideo.src"
+              :poster="landingVideo.poster"
+              :muted="videoMuted"
+              loop
+              playsinline
+              preload="none"
+              :aria-label="t('landing.video.title')"
+              @click="toggleVideoSound"
+            ></video>
+            <button type="button" class="ldv-sound" @click="toggleVideoSound">
+              <svg v-if="videoMuted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg>
+              <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+              {{ videoMuted ? t('landing.video.soundOn') : t('landing.video.soundOff') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- FEATURES -->
     <section class="section reveal" id="features">
@@ -2651,4 +2750,21 @@ export default {
   .rudi-bubble, .rudi-hero, .reveal.is-visible .rudi-walker { animation: none; }
   .rudi-walker { opacity: 1; }
 }
+
+/* ===== Video de la landing ===== */
+.btn-video { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.btn-video-play { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ld-accent); color: var(--ld-on-accent); padding-left: 2px; }
+.ldv-section { padding-top: 72px; }
+.ldv-grid { display: grid; gap: 48px; align-items: center; }
+@media (min-width: 900px) { .ldv-grid { grid-template-columns: 1.05fr 0.95fr; gap: 72px; } }
+.ldv-text .section-tag { margin-bottom: 16px; }
+.ldv-points { list-style: none; margin: 26px 0 30px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.ldv-points li { display: flex; align-items: flex-start; gap: 12px; color: var(--ld-ink); font-size: 1.02rem; line-height: 1.5; }
+.ldv-check { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 8px; background: rgba(var(--ld-acc), 0.14); color: var(--ld-acc-text); font-weight: 900; font-size: 13px; }
+.ldv-media { position: relative; display: flex; justify-content: center; }
+.ldv-glow { position: absolute; width: 340px; height: 340px; top: 50%; left: 50%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(var(--ld-acc), 0.28), transparent 70%); filter: blur(10px); pointer-events: none; }
+.ldv-phone { position: relative; width: min(320px, 82vw); aspect-ratio: 9 / 16; border-radius: 34px; overflow: hidden; background: #0E110F; border: 8px solid #1a1d1a; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(var(--ld-fg), 0.08); }
+.ldv-phone video { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
+.ldv-sound { position: absolute; right: 12px; top: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 0; border-radius: 999px; background: rgba(14, 17, 15, 0.78); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.ldv-sound:hover { background: rgba(14, 17, 15, 0.92); }
 </style>

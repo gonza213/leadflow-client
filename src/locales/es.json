@@ -325,6 +325,7 @@
     "close": "Cerrar el chat"
   },
   "landing": {
+    "video": {"tag": "En 1 minuto", "title": "Mirá cómo LeadDistro reparte tus leads", "sub": "El problema que resuelve y cómo funciona con tu CRM, contado en un minuto.", "points": ["Ningún lead se queda sin respuesta", "Se reparten solos y de forma pareja entre tus vendedores", "Se conecta con GoHighLevel, HubSpot, monday y más"], "heroCta": "Ver video (1 min)", "soundOn": "Activar sonido", "soundOff": "Silenciar"},
     "rudi": {"hello": "¡Hola, soy Rudi!", "faq": "¿Dudas? Te ayudo"},
     "crmBar": "Funciona con tu CRM",
     "themeToggle": "Cambiar modo claro / oscuro",
