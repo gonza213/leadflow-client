@@ -325,6 +325,7 @@
     "close": "Close the chat"
   },
   "landing": {
+    "video": {"tag": "In 1 minute", "title": "See how LeadDistro distributes your leads", "sub": "The problem it solves and how it works with your CRM, in one minute.", "points": ["No lead goes unanswered", "Leads are split automatically and evenly across your sales team", "Connects with GoHighLevel, HubSpot, monday and more"], "heroCta": "Watch video (1 min)", "soundOn": "Turn on sound", "soundOff": "Mute"},
     "rudi": {"hello": "Hi, I'm Rudi!", "faq": "Questions? I can help"},
     "crmBar": "Works with your CRM",
     "themeToggle": "Toggle light / dark mode",

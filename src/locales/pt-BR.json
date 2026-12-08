@@ -194,6 +194,7 @@
     "close": "Fechar o chat"
   },
   "landing": {
+    "video": {"tag": "Em 1 minuto", "title": "Veja como o LeadDistro distribui seus leads", "sub": "O problema que ele resolve e como funciona com o seu CRM, em um minuto.", "points": ["Nenhum lead fica sem resposta", "Os leads são distribuídos de forma automática e equilibrada entre seus vendedores", "Conecta com GoHighLevel, HubSpot, monday e mais"], "heroCta": "Ver vídeo (1 min)", "soundOn": "Ativar som", "soundOff": "Silenciar"},
     "rudi": {"hello": "Oi, eu sou o Rudi!", "faq": "Dúvidas? Eu te ajudo"},
     "crmBar": "Funciona com o seu CRM",
     "themeToggle": "Alternar modo claro / escuro",
